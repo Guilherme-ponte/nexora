@@ -17,7 +17,6 @@ permissions:
 
 env:
   DOTNET_VERSION: "10.0.x"
-  IMAGEM: ghcr.io/${{ github.repository_owner }}/nexora-api
 
 jobs:
   api:
@@ -92,6 +91,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Nome da imagem (o registro exige letras minúsculas)
+        run: echo "IMAGEM=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nexora-api" >> "$GITHUB_ENV"
       - uses: docker/login-action@v3
         if: github.ref == 'refs/heads/master'
         with:
@@ -114,6 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: producao
     steps:
+      - run: echo "IMAGEM=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nexora-api" >> "$GITHUB_ENV"
       - uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
