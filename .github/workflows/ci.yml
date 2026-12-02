@@ -16,7 +16,7 @@ permissions:
   packages: write
 
 env:
-  DOTNET_VERSION: "8.0.x"
+  DOTNET_VERSION: "10.0.x"
   IMAGEM: ghcr.io/${{ github.repository_owner }}/nexora-api
 
 jobs:
@@ -83,16 +83,17 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - run: dotnet workload install maui-android
-      - run: dotnet build mobile/Nexora.Mobile/Nexora.Mobile.csproj -f net8.0-android -c Release
+      - run: dotnet build mobile/Nexora.Mobile/Nexora.Mobile.csproj -f net10.0-android -c Release
 
   imagem:
-    name: Publica a imagem Docker da API
+    name: Imagem Docker da API (publica no master)
     needs: [ api, banco ]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3
+        if: github.ref == 'refs/heads/master'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -100,7 +101,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: ./backend
-          push: true
+          push: ${{ github.ref == 'refs/heads/master' }}
           tags: |
             ${{ env.IMAGEM }}:latest
             ${{ env.IMAGEM }}:${{ github.sha }}
@@ -108,8 +109,8 @@ jobs:
   implantar:
     name: Implanta no Azure Container Apps
     needs: imagem
-    # Só roda depois que a equipe configurar a conta do Azure (variável e segredo abaixo).
-    if: vars.AZURE_CONTAINERAPP != ''
+    # Só roda no master e depois que a equipe configurar a conta do Azure (variável e segredo abaixo).
+    if: github.ref == 'refs/heads/master' && vars.AZURE_CONTAINERAPP != ''
     runs-on: ubuntu-latest
     environment: producao
     steps:

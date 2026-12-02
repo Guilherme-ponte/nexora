@@ -8,7 +8,7 @@ Projeto Integrado Multidisciplinar (PIM IV) — Análise e Desenvolvimento de Si
 | Pasta | O que é | Disciplina |
 |---|---|---|
 | `index.html`, `css/`, `js/` | Site (web) responsivo, publicado no GitHub Pages | Desenvolvimento Web com .NET |
-| `backend/` | API REST em ASP.NET Core 8, em camadas (Domain, Application, Infrastructure, Api) e testes xUnit | Desenvolvimento Web com .NET · Programação Aplicada em .NET |
+| `backend/` | API REST em ASP.NET Core 10, em camadas (Domain, Application, Infrastructure, Api) e testes xUnit | Desenvolvimento Web com .NET · Programação Aplicada em .NET |
 | `mobile/` | App Android/iOS em .NET MAUI (MVVM, SQLite offline e sincronização) | Desenvolvimento Mobile |
 | `database/nexora.sql` | Script completo do SQL Server: tabelas, índices, views, procedures, triggers e dados | Programação de Banco de Dados |
 | `docker-compose.yml`, `backend/Dockerfile`, `.github/workflows/ci.yml` | Containers e pipeline CI/CD | Cloud Computing e DevOps |
@@ -26,7 +26,7 @@ docker compose up --build
 ## Rodar sem Docker
 
 1. **Banco:** abra `database/nexora.sql` no SQL Server Management Studio ou Azure Data Studio e execute (SQL Server 2019 ou mais novo).
-2. **API:** precisa do .NET 8 SDK.
+2. **API:** precisa do .NET 10 SDK.
    ```bash
    cd backend
    dotnet test                      # roda os testes
