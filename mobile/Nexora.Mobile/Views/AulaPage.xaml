@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Nexora.Mobile.ViewModels"
+             xmlns:m="clr-namespace:Nexora.Mobile.Models"
+             x:Class="Nexora.Mobile.Views.AulaPage"
+             x:DataType="vm:AulaViewModel"
+             x:Name="Pagina"
+             Title="{Binding TituloCurso}">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Área do vídeo (o player real usa o link do Bunny Stream gravado na aula) -->
+        <Grid BackgroundColor="Black" HeightRequest="210">
+            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                <Label Text="▶" FontSize="44" TextColor="White" HorizontalOptions="Center" />
+                <Label Text="{Binding AulaAtual.Titulo}" TextColor="#DDFFFFFF" HorizontalOptions="Center" Padding="20,0" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Padding="16" Spacing="8">
+            <Label Text="{Binding AulaAtual.Titulo}" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+            <Label Text="{Binding AulaAtual.Detalhe}" FontSize="13" TextColor="{StaticResource Texto2}" />
+            <ProgressBar Progress="{Binding Progresso}" ProgressColor="{StaticResource Roxo}" Margin="0,6,0,0" />
+            <Label Text="{Binding ProgressoTexto}" FontSize="13" TextColor="{StaticResource Texto2}" />
+            <Button Text="✓ Marcar aula como concluída" Command="{Binding ConcluirCommand}" Style="{StaticResource BotaoPrincipal}"
+                    IsVisible="{Binding AulaAtualConcluida, Converter={StaticResource Inverso}}" />
+            <Label Text="✓ Aula concluída" TextColor="{StaticResource Sucesso}" FontAttributes="Bold"
+                   IsVisible="{Binding AulaAtualConcluida}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Aulas}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:AulaItem">
+                    <Grid ColumnDefinitions="40,*" Padding="16,12" ColumnSpacing="10">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.SelecionarCommand}"
+                                                  CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" WidthRequest="28" HeightRequest="28"
+                                BackgroundColor="{StaticResource FundoSuave}">
+                            <Label Text="{Binding Numero}" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center"
+                                   VerticalOptions="Center" TextColor="{StaticResource Roxo}" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="{Binding Titulo}" TextColor="{StaticResource Texto}" />
+                            <Label Text="{Binding Detalhe}" FontSize="12" TextColor="{StaticResource Texto2}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

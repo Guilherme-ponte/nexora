@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Nexora.Mobile.ViewModels"
+             x:Class="Nexora.Mobile.Views.PerfilPage"
+             x:DataType="vm:PerfilViewModel"
+             Title="Perfil">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Border Style="{StaticResource Cartao}">
+                <HorizontalStackLayout Spacing="16">
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 32" WidthRequest="64" HeightRequest="64"
+                            BackgroundColor="{StaticResource Roxo}">
+                        <Label Text="{Binding Iniciais}" FontSize="22" FontAttributes="Bold" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{Binding Nome}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+                        <Label Text="{Binding Email}" FontSize="14" TextColor="{StaticResource Texto2}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Sincronização" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+                    <Label Text="{Binding Situacao}" FontSize="14" TextColor="{StaticResource Texto2}" />
+                    <Button Text="Sincronizar agora" Command="{Binding SincronizarCommand}" Style="{StaticResource BotaoPrincipal}" />
+                    <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" Color="{StaticResource Roxo}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Acessibilidade" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+                    <Label Text="O app respeita o tamanho de fonte do sistema e descreve os campos para leitores de tela (TalkBack e VoiceOver). No site, o VLibras traduz o conteúdo para LIBRAS."
+                           FontSize="14" TextColor="{StaticResource Texto2}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Sair" Command="{Binding SairCommand}" BackgroundColor="Transparent"
+                    TextColor="{StaticResource Erro}" BorderColor="{StaticResource Erro}" BorderWidth="1" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

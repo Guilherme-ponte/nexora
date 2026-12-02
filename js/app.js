@@ -83,6 +83,11 @@ function closeModal(cb) {
   if (cb) cb();
 }
 
+/* Primeiro nome, sem o título "Prof." (ex.: "Prof. Roberto Lima" -> "Roberto") */
+function firstName(name) {
+  return String(name || '').replace(/^Prof(a)?\.\s*/i, '').trim().split(' ')[0];
+}
+
 /* =============================================
    ROUTER
    ============================================= */
@@ -300,7 +305,7 @@ function doLogin() {
   const user = findUser(email, password);
   if (!user) { showNotification('E-mail ou senha incorretos.', 'error'); return; }
   saveSession(user);
-  showNotification(`Bem-vindo(a), ${user.name.split(' ')[0]}!`, 'success');
+  showNotification(`Bem-vindo(a), ${firstName(user.name)}!`, 'success');
   navigate(user.role === 'teacher' ? 'teacher/dashboard' : 'student/dashboard');
 }
 
@@ -426,7 +431,7 @@ function renderStudentDashboard() {
     return `
     <div class="course-card" onclick="navigate('student/lesson', {courseId: ${course.id}, lessonId: 1})">
       <div class="course-thumb ${thumbClass(course.thumb)}">${thumbEmoji(course.thumb)}
-        <span class="course-level-badge">${course.progress}%</span>
+        <span class="course-level-badge">${e.progress}%</span>
       </div>
       <div class="course-body">
         <div class="course-category">${course.category}</div>
@@ -459,7 +464,7 @@ function renderStudentDashboard() {
   return `
   <div class="page-content fade-in">
     <div class="page-header">
-      <h1>${greeting}, ${currentUser.name.split(' ')[0]}! 👋</h1>
+      <h1>${greeting}, ${firstName(currentUser.name)}! 👋</h1>
       <p>Continue de onde parou e avance no seu aprendizado.</p>
     </div>
 
@@ -908,7 +913,7 @@ function renderTeacherDashboard() {
   return `
   <div class="page-content fade-in">
     <div class="page-header">
-      <h1>Bem-vindo(a), ${currentUser.name.split(' ').slice(-1)[0]}! 👋</h1>
+      <h1>Bem-vindo(a), ${firstName(currentUser.name)}! 👋</h1>
       <p>Resumo da sua atividade como professor na plataforma.</p>
     </div>
 

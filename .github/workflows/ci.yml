@@ -1,0 +1,123 @@
+# Pipeline de integração e entrega contínuas (CI/CD) da Nexora.
+# A cada push ou pull request: compila e testa a API, valida o script
+# do banco num SQL Server de verdade, checa o site e compila o app Android.
+# No master: publica a imagem Docker da API e implanta no Azure.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [ master, pim4 ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  IMAGEM: ghcr.io/${{ github.repository_owner }}/nexora-api
+
+jobs:
+  api:
+    name: API (.NET) — build e testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore backend/Nexora.sln
+      - run: dotnet build backend/Nexora.sln -c Release --no-restore
+      - run: dotnet test backend/Nexora.sln -c Release --no-build --logger "trx;LogFileName=testes.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultado-testes
+          path: backend/tests/**/TestResults/*.trx
+
+  banco:
+    name: Banco de dados — executa o script no SQL Server
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Ci!Nexora2026"
+        ports: [ "1433:1433" ]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci!Nexora2026' -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Executa database/nexora.sql
+        run: |
+          docker cp database/nexora.sql ${{ job.services.sqlserver.id }}:/tmp/nexora.sql
+          docker exec ${{ job.services.sqlserver.id }} /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P 'Ci!Nexora2026' -i /tmp/nexora.sql
+      - name: Confere procedures e triggers
+        run: |
+          docker exec ${{ job.services.sqlserver.id }} /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P 'Ci!Nexora2026' -d Nexora -Q "
+            DECLARE @m INT; EXEC dbo.sp_MatricularAluno @AlunoId = 2, @CursoId = 1, @MatriculaId = @m OUTPUT;
+            EXEC dbo.sp_ConcluirAula @AlunoId = 2, @AulaId = 1;
+            IF (SELECT TotalAlunos FROM dbo.Cursos WHERE Id = 1) <> (SELECT COUNT(*) FROM dbo.Matriculas WHERE CursoId = 1) THROW 59999, 'trigger TotalAlunos falhou', 1;
+            IF NOT EXISTS (SELECT 1 FROM dbo.Certificados) THROW 59998, 'trigger de certificado falhou', 1;"
+
+  site:
+    name: Site — verificação de sintaxe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: for f in js/*.js; do node --check "$f"; done
+
+  mobile:
+    name: App mobile (.NET MAUI) — build Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet workload install maui-android
+      - run: dotnet build mobile/Nexora.Mobile/Nexora.Mobile.csproj -f net8.0-android -c Release
+
+  imagem:
+    name: Publica a imagem Docker da API
+    needs: [ api, banco ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ env.IMAGEM }}:latest
+            ${{ env.IMAGEM }}:${{ github.sha }}
+
+  implantar:
+    name: Implanta no Azure Container Apps
+    needs: imagem
+    # Só roda depois que a equipe configurar a conta do Azure (variável e segredo abaixo).
+    if: vars.AZURE_CONTAINERAPP != ''
+    runs-on: ubuntu-latest
+    environment: producao
+    steps:
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - run: |
+          az containerapp update \
+            --name ${{ vars.AZURE_CONTAINERAPP }} \
+            --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} \
+            --image ${{ env.IMAGEM }}:${{ github.sha }}

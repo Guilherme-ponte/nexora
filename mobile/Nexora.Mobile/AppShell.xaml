@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:Nexora.Mobile.Views"
+       x:Class="Nexora.Mobile.AppShell"
+       Shell.FlyoutBehavior="Disabled">
+
+    <!-- Fluxo: login -> abas (Catálogo, Meus cursos, Perfil) -> curso -> aula -->
+    <ShellContent Route="login" ContentTemplate="{DataTemplate views:LoginPage}" />
+
+    <TabBar Route="app">
+        <Tab Title="Catálogo" Route="catalogo">
+            <ShellContent ContentTemplate="{DataTemplate views:CatalogoPage}" />
+        </Tab>
+        <Tab Title="Meus cursos" Route="meus-cursos">
+            <ShellContent ContentTemplate="{DataTemplate views:MeusCursosPage}" />
+        </Tab>
+        <Tab Title="Perfil" Route="perfil">
+            <ShellContent ContentTemplate="{DataTemplate views:PerfilPage}" />
+        </Tab>
+    </TabBar>
+</Shell>
