@@ -297,7 +297,10 @@ public partial class AulaViewModel : BaseViewModel, IQueryAttributable
 
     private void AtualizarProgresso(int feitas, int total)
     {
-        var valor = total == 0 ? 0 : Math.Round(100.0 * feitas / total, MidpointRounding.AwayFromZero);
+        // Mesmo cálculo do banco: 100% só com todas as aulas concluídas.
+        var valor = total == 0 ? 0
+            : feitas >= total ? 100
+            : Math.Min(99, Math.Round(100.0 * feitas / total, MidpointRounding.AwayFromZero));
         Progresso = valor / 100.0;
         ProgressoTexto = $"{valor}% concluído";
     }

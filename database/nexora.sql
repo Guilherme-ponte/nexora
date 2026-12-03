@@ -220,7 +220,12 @@ BEGIN
     WHERE p.MatriculaId = @MatriculaId;
 
     IF @Total = 0 RETURN 0;
-    RETURN CAST(ROUND(100.0 * @Feitas / @Total, 0) AS TINYINT);
+    /* Correção: 100% só quando todas as aulas foram concluídas; antes,
+       199 de 200 aulas arredondava para 100 e emitia o certificado (seção 9.7). */
+    IF @Feitas >= @Total RETURN 100;
+
+    DECLARE @Percentual INT = CAST(ROUND(100.0 * @Feitas / @Total, 0) AS INT);
+    RETURN CAST(CASE WHEN @Percentual > 99 THEN 99 ELSE @Percentual END AS TINYINT);
 END;
 GO
 
@@ -321,10 +326,13 @@ BEGIN
     IF @Preco IS NULL
         THROW 50002, N'Curso não encontrado ou não publicado.', 1;
 
-    IF EXISTS (SELECT 1 FROM dbo.Matriculas WHERE AlunoId = @AlunoId AND CursoId = @CursoId)
-        THROW 50003, N'O aluno já está matriculado neste curso.', 1;
-
     BEGIN TRANSACTION;
+        /* Correção: a verificação de duplicidade fica dentro da transação, com
+           UPDLOCK e HOLDLOCK, para impedir duas compras simultâneas (seção 9.7). */
+        IF EXISTS (SELECT 1 FROM dbo.Matriculas WITH (UPDLOCK, HOLDLOCK)
+                   WHERE AlunoId = @AlunoId AND CursoId = @CursoId)
+            THROW 50003, N'O aluno já está matriculado neste curso.', 1;
+
         INSERT INTO dbo.Pagamentos (AlunoId, CursoId, Valor, Metodo, Status, GatewayId, AprovadoEm)
         VALUES (@AlunoId, @CursoId, @Preco, @Metodo, N'Aprovado', ISNULL(@GatewayId, CONCAT(N'SIM-', NEWID())), SYSUTCDATETIME());
 
@@ -785,7 +793,8 @@ END;
 GO
 GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::dbo TO nexora_api;
 GRANT EXECUTE ON SCHEMA::dbo TO nexora_api;
-DENY  DELETE ON dbo.LogAuditoria TO nexora_api;
+/* Correção: a auditoria não pode ser alterada nem apagada pela API (seção 9.7). */
+DENY  UPDATE, DELETE ON dbo.LogAuditoria TO nexora_api;
 GO
 
 /* ---------------------------------------------------------------

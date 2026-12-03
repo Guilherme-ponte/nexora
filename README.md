@@ -29,7 +29,8 @@ docker compose up --build
 2. **API:** precisa do .NET 10 SDK.
    ```bash
    cd backend
-   dotnet test                      # roda os testes
+   dotnet test tests/Nexora.Tests   # testes unitários
+   # testes de integração (precisam do banco): veja tests/Nexora.IntegrationTests/README.md
    dotnet run --project src/Nexora.Api
    ```
    Abra http://localhost:5080/swagger. A conexão com o banco fica em `src/Nexora.Api/appsettings.json`.

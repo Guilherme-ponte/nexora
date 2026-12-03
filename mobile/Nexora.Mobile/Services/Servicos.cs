@@ -174,7 +174,10 @@ public class BancoLocal
             });
 
         var feitas = await db.Table<AulaConcluidaLocal>().Where(a => a.CursoId == cursoId).CountAsync();
-        var progresso = totalAulas <= 0 ? (byte)0 : (byte)Math.Round(100.0 * feitas / totalAulas, MidpointRounding.AwayFromZero);
+        // Mesmo cálculo do banco: 100% só com todas as aulas concluídas.
+        var progresso = totalAulas <= 0 ? (byte)0
+            : feitas >= totalAulas ? (byte)100
+            : (byte)Math.Min(99, Math.Round(100.0 * feitas / totalAulas, MidpointRounding.AwayFromZero));
 
         var matricula = await MatriculaDoCursoAsync(cursoId);
         if (matricula is not null)

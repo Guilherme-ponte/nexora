@@ -105,6 +105,7 @@ public class MatriculaTests
     [InlineData(7, 7, 100)]
     [InlineData(1, 3, 33)]
     [InlineData(0, 0, 0)]
+    [InlineData(199, 200, 99)]
     public void Progresso_e_calculado_como_no_banco(int feitas, int total, int esperado)
     {
         Assert.Equal(esperado, (int)Matricula.CalcularProgresso(feitas, total));

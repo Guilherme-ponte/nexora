@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Api", "src\Nexora.Ap
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Tests", "tests\Nexora.Tests\Nexora.Tests.csproj", "{404312D0-1C3B-5BAE-98ED-2867AF17D180}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.IntegrationTests", "tests\Nexora.IntegrationTests\Nexora.IntegrationTests.csproj", "{ED1BF171-43F3-5046-B581-49395C071BFF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,5 +41,9 @@ Global
 		{404312D0-1C3B-5BAE-98ED-2867AF17D180}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{404312D0-1C3B-5BAE-98ED-2867AF17D180}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{404312D0-1C3B-5BAE-98ED-2867AF17D180}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED1BF171-43F3-5046-B581-49395C071BFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED1BF171-43F3-5046-B581-49395C071BFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED1BF171-43F3-5046-B581-49395C071BFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED1BF171-43F3-5046-B581-49395C071BFF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

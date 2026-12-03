@@ -313,7 +313,9 @@ function markLessonComplete(userId, courseId, lessonId) {
       const done  = course.lessons.filter(l =>
         DB.completedLessons.includes(`${userId}_${courseId}_${l.id}`)
       ).length;
-      updateProgress(userId, courseId, Math.round((done / total) * 100));
+      // Mesmo cálculo do banco: 100% só com todas as aulas concluídas.
+      const pct = done >= total ? 100 : Math.min(99, Math.round((done / total) * 100));
+      updateProgress(userId, courseId, pct);
     }
     saveDB(DB);
     _fsSet('completedLessons', key, { userId, courseId, lessonId }); // ← Firestore

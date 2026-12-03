@@ -34,7 +34,10 @@ public class Matricula : EntidadeBase
         if (totalAulas <= 0) return 0;
         if (aulasConcluidas < 0 || aulasConcluidas > totalAulas)
             throw new DomainException("Número de aulas concluídas inválido.");
-        return (byte)Math.Round(100.0 * aulasConcluidas / totalAulas, MidpointRounding.AwayFromZero);
+        // 100% só com todas as aulas concluídas (199 de 200 não pode virar 100%).
+        if (aulasConcluidas == totalAulas) return 100;
+        var percentual = Math.Round(100.0 * aulasConcluidas / totalAulas, MidpointRounding.AwayFromZero);
+        return (byte)Math.Min(99, percentual);
     }
 }
 
