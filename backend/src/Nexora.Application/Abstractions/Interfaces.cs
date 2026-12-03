@@ -12,6 +12,8 @@ public interface IUsuarioRepository
     Task<Usuario?> ObterPorIdAsync(int id, CancellationToken ct = default);
     Task<Usuario?> ObterPorEmailAsync(string email, CancellationToken ct = default);
     Task<bool> EmailExisteAsync(string email, CancellationToken ct = default);
+    /// <summary>Consulta leve usada a cada requisição autenticada (revogação do token de conta bloqueada).</summary>
+    Task<bool> EstaAtivoAsync(int id, CancellationToken ct = default);
     Task<IReadOnlyList<Usuario>> ListarAsync(string? busca, int pagina, int tamanho, CancellationToken ct = default);
     Task<IReadOnlyList<Professor>> ListarProfessoresAsync(IEnumerable<int> ids, CancellationToken ct = default);
     void Adicionar(Usuario usuario);
@@ -36,6 +38,7 @@ public interface IMatriculaRepository
     Task<Matricula?> ObterAsync(int matriculaId, CancellationToken ct = default);
     Task<IReadOnlyList<int>> AulasConcluidasAsync(int alunoId, int cursoId, CancellationToken ct = default);
     Task<IReadOnlyList<(int CursoId, int AulaId)>> TodasAulasConcluidasAsync(int alunoId, CancellationToken ct = default);
+    Task<IReadOnlyList<Pagamento>> ListarPagamentosAsync(int alunoId, CancellationToken ct = default);
 }
 
 /// <summary>Chamadas às procedures do banco (regras que vivem no SQL Server).</summary>
@@ -62,6 +65,8 @@ public interface ISenhaHasher
 {
     string GerarHash(string senha);
     bool Verificar(string senha, string hash);
+    /// <summary>Indica se o hash foi gerado com parâmetros antigos e deve ser refeito no próximo login.</summary>
+    bool PrecisaAtualizar(string hash);
 }
 
 public interface ITokenService

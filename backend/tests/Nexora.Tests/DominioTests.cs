@@ -67,8 +67,61 @@ public class CursoTests
     }
 }
 
+public class VersaoDoCursoTests
+{
+    [Fact]
+    public void Cada_alteracao_incrementa_a_versao_de_edicao()
+    {
+        var curso = new Curso(6, 1, "JavaScript Completo", "Do zero ao avançado.", "Iniciante", 89.90m, "js", "40h");
+        var inicial = curso.VersaoEdicao;
+
+        curso.DefinirAulas(new[] { ("Introdução", TipoAula.Video, 10) });
+        curso.Publicar();
+
+        // Cada mudança gera uma versão nova, usada como token de concorrência otimista.
+        Assert.Equal(inicial + 2, curso.VersaoEdicao);
+    }
+}
+
 public class UsuarioTests
 {
+    [Fact]
+    public void Anonimizar_remove_os_dados_pessoais()
+    {
+        var aluno = new Aluno("Ana Souza", "ana@nexora.com", "hash-antigo");
+        aluno.AtualizarPerfil("Ana Souza", "Estudante de computação.");
+
+        aluno.Anonimizar("hash-aleatorio");
+
+        Assert.Equal("Usuário removido", aluno.Nome);
+        Assert.EndsWith("@nexora.invalid", aluno.Email);
+        Assert.DoesNotContain("ana", aluno.Email);
+        Assert.Null(aluno.Bio);
+        Assert.Equal("hash-aleatorio", aluno.SenhaHash);
+        Assert.False(aluno.Ativo);
+    }
+
+    [Fact]
+    public void Cores_do_avatar_tem_contraste_minimo_com_texto_branco()
+    {
+        // WCAG 1.4.3 (AA): texto normal precisa de contraste de pelo menos 4,5:1.
+        static double Luminancia(string hex)
+        {
+            double Canal(int i)
+            {
+                var c = Convert.ToInt32(hex.Substring(1 + 2 * i, 2), 16) / 255.0;
+                return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            }
+            return 0.2126 * Canal(0) + 0.7152 * Canal(1) + 0.0722 * Canal(2);
+        }
+
+        foreach (var cor in Usuario.CoresDoAvatar)
+        {
+            var contraste = 1.05 / (Luminancia(cor) + 0.05);
+            Assert.True(contraste >= 4.5, $"A cor {cor} tem contraste {contraste:F2}:1 com branco.");
+        }
+    }
+
     [Fact]
     public void Cada_subclasse_informa_o_seu_papel()
     {
@@ -136,6 +189,22 @@ public class SenhaHasherTests
         // Mesmo hash gravado em database/nexora.sql para o usuário 1 (senha 123456).
         const string hashDoScript = "PBKDF2-SHA256$100000$h98zpMq9Iuw7skVDpqAY0A==$LvoNdig4Nhf4k89r3gaY6qnL6ml26qmf3fhSlH/osoA=";
         Assert.True(_hasher.Verificar("123456", hashDoScript));
+    }
+
+    [Fact]
+    public void Novo_hash_usa_600_mil_iteracoes()
+    {
+        var hash = _hasher.GerarHash("123456");
+        Assert.StartsWith("PBKDF2-SHA256$600000$", hash);
+        Assert.False(_hasher.PrecisaAtualizar(hash));
+    }
+
+    [Fact]
+    public void Hash_antigo_precisa_ser_atualizado()
+    {
+        const string hashDoScript = "PBKDF2-SHA256$100000$h98zpMq9Iuw7skVDpqAY0A==$LvoNdig4Nhf4k89r3gaY6qnL6ml26qmf3fhSlH/osoA=";
+        Assert.True(_hasher.PrecisaAtualizar(hashDoScript));
+        Assert.True(_hasher.PrecisaAtualizar("texto-qualquer"));
     }
 
     [Fact]

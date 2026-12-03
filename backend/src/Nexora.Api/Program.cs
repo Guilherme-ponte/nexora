@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -6,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Nexora.Api.Middleware;
 using Nexora.Application;
+using Nexora.Application.Abstractions;
 using Nexora.Infrastructure;
 using Nexora.Infrastructure.Data;
 using Nexora.Infrastructure.Security;
@@ -39,6 +41,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Chave)),
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1)
+        };
+        // Revogação: um token válido de conta bloqueada ou excluída deixa de funcionar
+        // na requisição seguinte, sem esperar as 8 horas de validade.
+        o.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async contexto =>
+            {
+                var valor = contexto.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                            ?? contexto.Principal?.FindFirst("sub")?.Value;
+                var usuarios = contexto.HttpContext.RequestServices.GetRequiredService<IUsuarioRepository>();
+                if (!int.TryParse(valor, out var id) || !await usuarios.EstaAtivoAsync(id, contexto.HttpContext.RequestAborted))
+                    contexto.Fail("Conta bloqueada ou removida.");
+            }
         };
     });
 

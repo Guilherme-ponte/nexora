@@ -105,6 +105,22 @@ public class ProgressoNoBancoTests
     }
 
     [Fact]
+    public async Task Conclusoes_simultaneas_da_mesma_aula_sao_aceitas_sem_duplicar()
+    {
+        // Correção: antes, a segunda conclusão simultânea batia na chave primária (erro 500).
+        var aluno = await Banco.NovoAlunoAsync();
+        var curso = await Banco.NovoCursoAsync(aulas: 3);
+        var matricula = await Banco.MatricularAsync(aluno, curso);
+        var aula = await Banco.PrimeiraAulaAsync(curso);
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() => Banco.ConcluirAulaAsync(aluno, aula))));
+
+        Assert.Equal(1, await Banco.InteiroAsync(
+            "SELECT COUNT(*) FROM dbo.ProgressoAulas WHERE MatriculaId = @M;", ("@M", matricula)));
+        Assert.Equal(33, await Banco.ProgressoAsync(matricula));
+    }
+
+    [Fact]
     public async Task Concluir_todas_as_aulas_emite_o_certificado()
     {
         var aluno = await Banco.NovoAlunoAsync();

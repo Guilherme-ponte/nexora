@@ -47,6 +47,7 @@ docker compose up --build
 | POST | `/api/matriculas` | aluno |
 | POST | `/api/progresso` | aluno |
 | GET | `/api/sync` · POST `/api/sync/progresso` | site e app (sincronização) |
+| GET/DELETE | `/api/usuarios/me/dados` · `/api/usuarios/me` | titular dos dados: baixar ou excluir os próprios dados (LGPD, art. 18) |
 | GET | `/api/professor/dashboard`, `/api/professor/alunos` | professor |
 | GET/PATCH | `/api/admin/usuarios`, `/api/admin/relatorios/receita`, `/api/admin/auditoria` | administrador |
 | GET | `/health` | monitoramento |

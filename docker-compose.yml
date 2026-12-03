@@ -54,6 +54,7 @@ services:
       - api
     volumes:
       - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./privacidade.html:/usr/share/nginx/html/privacidade.html:ro
       - ./css:/usr/share/nginx/html/css:ro
       - ./js:/usr/share/nginx/html/js:ro
       - ./docker/api-config.js:/usr/share/nginx/html/js/api-config.js:ro

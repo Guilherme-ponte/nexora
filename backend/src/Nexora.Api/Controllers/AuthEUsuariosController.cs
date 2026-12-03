@@ -49,6 +49,20 @@ public class UsuariosController : ControllerBase
     [HttpPut("me")]
     public async Task<ActionResult<UsuarioDto>> AtualizarPerfil(AtualizarPerfilRequest req, CancellationToken ct)
         => Ok(await _usuarios.AtualizarPerfilAsync(User.UsuarioId(), req, ct));
+
+    /// <summary>Baixa todos os dados pessoais do usuário logado (LGPD, art. 18).</summary>
+    [HttpGet("me/dados")]
+    public async Task<ActionResult<DadosPessoaisDto>> MeusDados(CancellationToken ct)
+        => Ok(await _usuarios.ExportarDadosAsync(User.UsuarioId(), ct));
+
+    /// <summary>Exclui a conta: os dados pessoais são anonimizados e o acesso é bloqueado (LGPD, art. 18).</summary>
+    [HttpDelete("me")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ExcluirConta(CancellationToken ct)
+    {
+        await _usuarios.ExcluirContaAsync(User.UsuarioId(), ct);
+        return NoContent();
+    }
 }
 
 /// <summary>Área administrativa: contas, relatórios e auditoria.</summary>

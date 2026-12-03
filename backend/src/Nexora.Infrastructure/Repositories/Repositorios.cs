@@ -20,6 +20,9 @@ public class UsuarioRepository : IUsuarioRepository
     public Task<bool> EmailExisteAsync(string email, CancellationToken ct = default)
         => _db.Usuarios.AnyAsync(u => u.Email == email, ct);
 
+    public Task<bool> EstaAtivoAsync(int id, CancellationToken ct = default)
+        => _db.Usuarios.AsNoTracking().AnyAsync(u => u.Id == id && u.Ativo, ct);
+
     public async Task<IReadOnlyList<Usuario>> ListarAsync(string? busca, int pagina, int tamanho, CancellationToken ct = default)
     {
         var q = _db.Usuarios.AsNoTracking();
@@ -130,4 +133,7 @@ public class MatriculaRepository : IMatriculaRepository
                             select new { m.CursoId, p.AulaId }).ToListAsync(ct);
         return linhas.Select(l => (l.CursoId, l.AulaId)).ToList();
     }
+
+    public async Task<IReadOnlyList<Pagamento>> ListarPagamentosAsync(int alunoId, CancellationToken ct = default)
+        => await _db.Pagamentos.AsNoTracking().Where(p => p.AlunoId == alunoId).OrderBy(p => p.Id).ToListAsync(ct);
 }

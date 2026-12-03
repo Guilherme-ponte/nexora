@@ -11,21 +11,24 @@
         <CollectionView ItemsSource="{Binding Matriculas}" SelectionMode="None">
             <CollectionView.EmptyView>
                 <VerticalStackLayout Margin="0,60" Spacing="8" HorizontalOptions="Center">
-                    <Label Text="📚" FontSize="48" HorizontalOptions="Center" />
+                    <Label Text="📚" FontSize="48" HorizontalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
                     <Label Text="Você ainda não tem cursos." FontSize="16" HorizontalOptions="Center" TextColor="{StaticResource Texto}" />
                     <Label Text="Explore o catálogo e comece hoje." HorizontalOptions="Center" TextColor="{StaticResource Texto2}" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="m:MatriculaLocal">
-                    <Border Style="{StaticResource Cartao}" Margin="0,0,0,12">
+                    <Border Style="{StaticResource Cartao}" Margin="0,0,0,12"
+                            SemanticProperties.Description="{Binding Curso}"
+                            SemanticProperties.Hint="Toque duas vezes para continuar o curso">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.AbrirCommand}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="56,*" ColumnSpacing="14">
                             <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{Binding CorDaMiniatura}" HeightRequest="56">
-                                <Label Text="{Binding Emoji}" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Label Text="{Binding Emoji}" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
                             </Border>
                             <VerticalStackLayout Grid.Column="1" Spacing="6">
                                 <Label Text="{Binding Curso}" FontAttributes="Bold" TextColor="{StaticResource Texto}" MaxLines="2" />

@@ -11,43 +11,43 @@ const DEFAULT_DATA = {
       id: 1, name: 'Carlos Silva', email: 'student@nexora.com',
       password: '123456', role: 'student',
       bio: 'Desenvolvedor frontend apaixonado por JavaScript.',
-      joined: '2024-01-15', color: '#6366f1'
+      joined: '2024-01-15', color: '#4f46e5'
     },
     {
       id: 2, name: 'Ana Souza', email: 'ana@nexora.com',
       password: '123456', role: 'student',
       bio: 'Estudante de Ciências da Computação.',
-      joined: '2024-02-20', color: '#ec4899'
+      joined: '2024-02-20', color: '#be185d'
     },
     {
       id: 3, name: 'Lucas Ferreira', email: 'lucas@nexora.com',
       password: '123456', role: 'student',
       bio: 'UX Designer migrando para programação.',
-      joined: '2024-03-05', color: '#f97316'
+      joined: '2024-03-05', color: '#c2410c'
     },
     {
       id: 4, name: 'Julia Martins', email: 'julia@nexora.com',
       password: '123456', role: 'student',
       bio: 'Analista de dados em transição de carreira.',
-      joined: '2024-03-18', color: '#22c55e'
+      joined: '2024-03-18', color: '#15803d'
     },
     {
       id: 5, name: 'Thiago Rocha', email: 'thiago@nexora.com',
       password: '123456', role: 'student',
       bio: 'Bacharel em Sistemas de Informação.',
-      joined: '2024-04-02', color: '#a855f7'
+      joined: '2024-04-02', color: '#7e22ce'
     },
     {
       id: 6, name: 'Prof. Roberto Lima', email: 'teacher@nexora.com',
       password: '123456', role: 'teacher',
       bio: '15 anos de experiência em desenvolvimento web.',
-      joined: '2023-06-10', color: '#0ea5e9'
+      joined: '2023-06-10', color: '#0369a1'
     },
     {
       id: 7, name: 'Prof. Mariana Costa', email: 'mariana@nexora.com',
       password: '123456', role: 'teacher',
       bio: 'Especialista em Data Science e Machine Learning.',
-      joined: '2023-08-05', color: '#d946ef'
+      joined: '2023-08-05', color: '#a21caf'
     }
   ],
 
@@ -207,7 +207,7 @@ function createUser(name, email, password, role) {
     name, email, password, role,
     bio: '',
     joined: new Date().toISOString().split('T')[0],
-    color: ['#6366f1','#ec4899','#f97316','#22c55e','#a855f7','#0ea5e9'][Math.floor(Math.random()*6)]
+    color: ['#4f46e5','#be185d','#c2410c','#15803d','#7e22ce','#0369a1'][Math.floor(Math.random()*6)]
   };
   DB.users.push(user);
   saveDB(DB);

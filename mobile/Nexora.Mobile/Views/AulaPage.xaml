@@ -11,15 +11,18 @@
         <!-- Área do vídeo (o player real usa o link do Bunny Stream gravado na aula) -->
         <Grid BackgroundColor="Black" HeightRequest="210">
             <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
-                <Label Text="▶" FontSize="44" TextColor="White" HorizontalOptions="Center" />
+                <Label Text="▶" FontSize="44" TextColor="White" HorizontalOptions="Center"
+                       SemanticProperties.Description="Área do vídeo da aula" />
                 <Label Text="{Binding AulaAtual.Titulo}" TextColor="#DDFFFFFF" HorizontalOptions="Center" Padding="20,0" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
         </Grid>
 
         <VerticalStackLayout Grid.Row="1" Padding="16" Spacing="8">
-            <Label Text="{Binding AulaAtual.Titulo}" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+            <Label Text="{Binding AulaAtual.Titulo}" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource Texto}"
+                   SemanticProperties.HeadingLevel="Level1" />
             <Label Text="{Binding AulaAtual.Detalhe}" FontSize="13" TextColor="{StaticResource Texto2}" />
-            <ProgressBar Progress="{Binding Progresso}" ProgressColor="{StaticResource Roxo}" Margin="0,6,0,0" />
+            <ProgressBar Progress="{Binding Progresso}" ProgressColor="{StaticResource Roxo}" Margin="0,6,0,0"
+                         SemanticProperties.Description="{Binding ProgressoTexto}" />
             <Label Text="{Binding ProgressoTexto}" FontSize="13" TextColor="{StaticResource Texto2}" />
             <Button Text="✓ Marcar aula como concluída" Command="{Binding ConcluirCommand}" Style="{StaticResource BotaoPrincipal}"
                     IsVisible="{Binding AulaAtualConcluida, Converter={StaticResource Inverso}}" />
@@ -30,7 +33,9 @@
         <CollectionView Grid.Row="2" ItemsSource="{Binding Aulas}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="m:AulaItem">
-                    <Grid ColumnDefinitions="40,*" Padding="16,12" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="40,*" Padding="16,12" ColumnSpacing="10"
+                          SemanticProperties.Description="{Binding Titulo}"
+                          SemanticProperties.Hint="Toque duas vezes para abrir a aula">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.SelecionarCommand}"
                                                   CommandParameter="{Binding .}" />

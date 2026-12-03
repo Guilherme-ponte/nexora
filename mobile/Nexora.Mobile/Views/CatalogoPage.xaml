@@ -18,14 +18,17 @@
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="m:CursoLocal">
-                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" Padding="0">
+                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" Padding="0"
+                                SemanticProperties.Description="{Binding Titulo}"
+                                SemanticProperties.Hint="Toque duas vezes para ver o curso">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.AbrirCommand}"
                                                       CommandParameter="{Binding .}" />
                             </Border.GestureRecognizers>
                             <Grid RowDefinitions="96,Auto">
                                 <Grid BackgroundColor="{Binding CorDaMiniatura}">
-                                    <Label Text="{Binding Emoji}" FontSize="44" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Label Text="{Binding Emoji}" FontSize="44" HorizontalOptions="Center" VerticalOptions="Center"
+                                           AutomationProperties.IsInAccessibleTree="False" />
                                     <Label Text="{Binding Nivel}" FontSize="11" TextColor="White" BackgroundColor="#80000000"
                                            Padding="8,3" HorizontalOptions="End" VerticalOptions="Start" Margin="10" />
                                 </Grid>

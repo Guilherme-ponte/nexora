@@ -71,6 +71,15 @@ public record MatriculaDetalheDto(
     int Id, int CursoId, string Curso, string Miniatura, byte Progresso,
     DateTime MatriculadoEm, DateTime? ConcluidoEm, string? CertificadoCodigo);
 
+// ---------- Dados pessoais (LGPD, art. 18) ----------
+public record PagamentoDto(int Id, int CursoId, decimal Valor, string Metodo, string Status, DateTime CriadoEm, DateTime? AprovadoEm);
+
+public record DadosPessoaisDto(
+    UsuarioDto Usuario,
+    IReadOnlyList<MatriculaDetalheDto> Matriculas,
+    IReadOnlyList<PagamentoDto> Pagamentos,
+    DateTime GeradoEm);
+
 public record ConcluirAulaRequest([Range(1, int.MaxValue)] int AulaId, DateTime? ConcluidaEm = null);
 
 public record ProgressoDto(int MatriculaId, int CursoId, byte Progresso, bool Concluido, string? CertificadoCodigo);

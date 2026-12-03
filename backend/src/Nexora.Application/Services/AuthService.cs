@@ -30,6 +30,14 @@ public class AuthService
         if (!usuario.Ativo)
             throw new AcessoNegadoException("Esta conta está bloqueada. Fale com o suporte.");
 
+        // Senha gravada com parâmetros antigos (ex.: 100 mil iterações): refaz o hash
+        // agora, enquanto a senha em texto está disponível, sem exigir troca do usuário.
+        if (_hasher.PrecisaAtualizar(usuario.SenhaHash))
+        {
+            usuario.AlterarSenha(_hasher.GerarHash(req.Senha));
+            await _uow.SalvarAsync(usuario.Id, ct);
+        }
+
         var (token, expira) = _tokens.Gerar(usuario);
         return new AuthResponse(token, expira, usuario.ParaDto());
     }

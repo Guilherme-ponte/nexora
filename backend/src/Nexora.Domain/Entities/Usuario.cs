@@ -8,8 +8,12 @@ namespace Nexora.Domain.Entities;
 /// </summary>
 public abstract class Usuario : EntidadeBase
 {
+    // Cores do avatar: todas com contraste de pelo menos 4,5:1 com texto branco (WCAG 1.4.3).
     private static readonly string[] Cores =
-        { "#6366f1", "#ec4899", "#f97316", "#22c55e", "#a855f7", "#0ea5e9" };
+        { "#4f46e5", "#be185d", "#c2410c", "#15803d", "#7e22ce", "#0369a1" };
+
+    /// <summary>Paleta usada no cadastro (exposta para os testes de contraste).</summary>
+    public static IReadOnlyList<string> CoresDoAvatar => Cores;
 
     protected Usuario() { }
 
@@ -61,6 +65,21 @@ public abstract class Usuario : EntidadeBase
     public void Reativar()
     {
         Ativo = true;
+        AtualizadoEm = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Exclusão de conta a pedido do titular (LGPD, art. 18): remove nome, e-mail,
+    /// bio e senha e bloqueia o acesso. Matrículas e pagamentos são mantidos sem
+    /// identificação, por obrigação fiscal (LGPD, art. 16).
+    /// </summary>
+    public void Anonimizar(string hashAleatorio)
+    {
+        Nome = "Usuário removido";
+        Email = $"removido-{Id}@nexora.invalid";
+        Bio = null;
+        SenhaHash = hashAleatorio;
+        Ativo = false;
         AtualizadoEm = DateTime.UtcNow;
     }
 

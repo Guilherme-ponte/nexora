@@ -104,7 +104,7 @@
       }));
       alunos.forEach(a => {
         if (!usuarios.some(u => u.id === a.alunoId))
-          usuarios.push({ id: a.alunoId, name: a.nome, email: a.email, role: 'student', color: (a.cor || '#6366f1').trim(), bio: '' });
+          usuarios.push({ id: a.alunoId, name: a.nome, email: a.email, role: 'student', color: (a.cor || '#4f46e5').trim(), bio: '' });
       });
     }
 

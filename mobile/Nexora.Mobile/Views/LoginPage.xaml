@@ -11,9 +11,11 @@
             <Border StrokeThickness="0" BackgroundColor="{StaticResource Roxo}" WidthRequest="72" HeightRequest="72"
                     StrokeShape="RoundRectangle 20" HorizontalOptions="Start">
                 <Label Text="N" FontSize="40" FontAttributes="Bold" TextColor="White"
-                       HorizontalOptions="Center" VerticalOptions="Center" />
+                       HorizontalOptions="Center" VerticalOptions="Center"
+                       SemanticProperties.Description="Logotipo da Nexora" />
             </Border>
-            <Label Text="Nexora Learning" FontSize="30" FontAttributes="Bold" TextColor="White" />
+            <Label Text="Nexora Learning" FontSize="30" FontAttributes="Bold" TextColor="White"
+                   SemanticProperties.HeadingLevel="Level1" />
             <Label Text="Tecnologia que todo mundo consegue aprender." FontSize="16" TextColor="{StaticResource Lavanda}" />
 
             <Border Style="{StaticResource Cartao}" Margin="0,16,0,0">
@@ -24,7 +26,8 @@
                     <Label Text="Senha" Style="{StaticResource Rotulo}" />
                     <Entry Text="{Binding Senha}" IsPassword="True" Placeholder="Sua senha"
                            SemanticProperties.Description="Senha" ReturnCommand="{Binding EntrarCommand}" />
-                    <Button Text="Entrar" Command="{Binding EntrarCommand}" Style="{StaticResource BotaoPrincipal}" Margin="0,8,0,0" />
+                    <Button Text="Entrar" Command="{Binding EntrarCommand}" Style="{StaticResource BotaoPrincipal}" Margin="0,8,0,0"
+                            SemanticProperties.Hint="Entra na plataforma com o e-mail e a senha informados" />
                     <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" Color="{StaticResource Roxo}" />
                     <Label Text="Conta de demonstração: student@nexora.com · senha 123456"
                            FontSize="13" TextColor="{StaticResource Texto2}" />
@@ -32,10 +35,12 @@
             </Border>
 
             <Button Text="Configurar servidor" Command="{Binding AlternarServidorCommand}"
+                    SemanticProperties.Hint="Mostra o campo para trocar o endereço da API"
                     BackgroundColor="Transparent" TextColor="{StaticResource Lavanda}" FontSize="14" />
             <VerticalStackLayout IsVisible="{Binding MostrarServidor}" Spacing="6">
                 <Label Text="Endereço da API" TextColor="{StaticResource Lavanda}" FontSize="14" />
-                <Entry Text="{Binding Servidor}" Keyboard="Url" TextColor="White" PlaceholderColor="{StaticResource Lavanda}" />
+                <Entry Text="{Binding Servidor}" Keyboard="Url" TextColor="White" PlaceholderColor="{StaticResource Lavanda}"
+                       SemanticProperties.Description="Endereço da API" />
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

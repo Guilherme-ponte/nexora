@@ -87,6 +87,9 @@ CREATE TABLE dbo.Cursos (
     CriadoEm       DATETIME2(0)      NOT NULL CONSTRAINT DF_Cursos_CriadoEm DEFAULT (SYSUTCDATETIME()),
     AtualizadoEm   DATETIME2(0)      NOT NULL CONSTRAINT DF_Cursos_AtualizadoEm DEFAULT (SYSUTCDATETIME()),
     Versao         ROWVERSION        NOT NULL,
+    /* Contador de edições usado pela API na concorrência otimista; os triggers
+       alteram a linha (e a ROWVERSION), mas não mexem neste contador. */
+    VersaoEdicao   INT               NOT NULL CONSTRAINT DF_Cursos_VersaoEdicao DEFAULT (0),
     CONSTRAINT PK_Cursos PRIMARY KEY CLUSTERED (Id),
     CONSTRAINT FK_Cursos_Professor FOREIGN KEY (ProfessorId) REFERENCES dbo.Usuarios (Id),
     CONSTRAINT FK_Cursos_Categoria FOREIGN KEY (CategoriaId) REFERENCES dbo.Categorias (Id),
@@ -364,9 +367,18 @@ BEGIN
     IF @MatriculaId IS NULL
         THROW 50005, N'O aluno não está matriculado no curso desta aula.', 1;
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.ProgressoAulas WHERE MatriculaId = @MatriculaId AND AulaId = @AulaId)
-        INSERT INTO dbo.ProgressoAulas (MatriculaId, AulaId, ConcluidaEm)
-        VALUES (@MatriculaId, @AulaId, ISNULL(@ConcluidaEm, SYSUTCDATETIME()));
+    /* Correção: duas conclusões simultâneas da mesma aula (por exemplo, o app
+       sincronizando enquanto o site envia) podiam passar juntas pelo IF e a
+       segunda batia na chave primária (erro 500). Agora a repetição é aceita
+       sem erro: a operação é idempotente. */
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.ProgressoAulas WHERE MatriculaId = @MatriculaId AND AulaId = @AulaId)
+            INSERT INTO dbo.ProgressoAulas (MatriculaId, AulaId, ConcluidaEm)
+            VALUES (@MatriculaId, @AulaId, ISNULL(@ConcluidaEm, SYSUTCDATETIME()));
+    END TRY
+    BEGIN CATCH
+        IF ERROR_NUMBER() NOT IN (2627, 2601) THROW;   -- 2627/2601: chave duplicada
+    END CATCH;
 
     SELECT m.Id AS MatriculaId,
            m.CursoId,
@@ -642,13 +654,13 @@ GO
    --------------------------------------------------------------- */
 SET IDENTITY_INSERT dbo.Usuarios ON;
 INSERT INTO dbo.Usuarios (Id, Nome, Email, SenhaHash, Papel, Bio, Cor, CriadoEm) VALUES
-  (1, N'Carlos Silva', N'student@nexora.com', N'PBKDF2-SHA256$100000$h98zpMq9Iuw7skVDpqAY0A==$LvoNdig4Nhf4k89r3gaY6qnL6ml26qmf3fhSlH/osoA=', N'Aluno', N'Desenvolvedor frontend apaixonado por JavaScript.', N'#6366f1', '2024-01-15'),
-  (2, N'Ana Souza', N'ana@nexora.com', N'PBKDF2-SHA256$100000$pQbzpaA7U3Wua2WMqHiN3Q==$WvJXGY/9Ofjdfz0OdptEqdRPZcTvRdAr8X+ZSoZ5tMk=', N'Aluno', N'Estudante de Ciências da Computação.', N'#ec4899', '2024-02-20'),
-  (3, N'Lucas Ferreira', N'lucas@nexora.com', N'PBKDF2-SHA256$100000$MBXX2cIRmwHviiqBMDSkcQ==$4gT6SmMHcLpjS+j2fYmkuniIwE1k/3PpFv16dLBKnlU=', N'Aluno', N'UX Designer migrando para programação.', N'#f97316', '2024-03-05'),
-  (4, N'Julia Martins', N'julia@nexora.com', N'PBKDF2-SHA256$100000$KZBKwEP/oy8k6Ij0AIxS9A==$pyplI7ltzJxJdhcwkuyIqNNULvgpVLlN3+7HJhe6MPo=', N'Aluno', N'Analista de dados em transição de carreira.', N'#22c55e', '2024-03-18'),
-  (5, N'Thiago Rocha', N'thiago@nexora.com', N'PBKDF2-SHA256$100000$MA1JbNmODHKdvjuEhI09kA==$o0DdLc1qpdRaR2txNaScxa8M26inb+yY0pCWV202O28=', N'Aluno', N'Bacharel em Sistemas de Informação.', N'#a855f7', '2024-04-02'),
-  (6, N'Prof. Roberto Lima', N'teacher@nexora.com', N'PBKDF2-SHA256$100000$4wY59dKq1xw2W1vHLyahHw==$sD/yVPjwOsf3ab7tLFz9arokfAaZMwdaP7z116kPZBY=', N'Professor', N'15 anos de experiência em desenvolvimento web.', N'#0ea5e9', '2023-06-10'),
-  (7, N'Prof. Mariana Costa', N'mariana@nexora.com', N'PBKDF2-SHA256$100000$bHf1qvGvPBTvnoGyDYihJA==$cLvw+rODuCY7s+Sh/OOa+PaqI3hUID5ECCGBlrywuTs=', N'Professor', N'Especialista em Data Science e Machine Learning.', N'#d946ef', '2023-08-05'),
+  (1, N'Carlos Silva', N'student@nexora.com', N'PBKDF2-SHA256$100000$h98zpMq9Iuw7skVDpqAY0A==$LvoNdig4Nhf4k89r3gaY6qnL6ml26qmf3fhSlH/osoA=', N'Aluno', N'Desenvolvedor frontend apaixonado por JavaScript.', N'#4f46e5', '2024-01-15'),
+  (2, N'Ana Souza', N'ana@nexora.com', N'PBKDF2-SHA256$100000$pQbzpaA7U3Wua2WMqHiN3Q==$WvJXGY/9Ofjdfz0OdptEqdRPZcTvRdAr8X+ZSoZ5tMk=', N'Aluno', N'Estudante de Ciências da Computação.', N'#be185d', '2024-02-20'),
+  (3, N'Lucas Ferreira', N'lucas@nexora.com', N'PBKDF2-SHA256$100000$MBXX2cIRmwHviiqBMDSkcQ==$4gT6SmMHcLpjS+j2fYmkuniIwE1k/3PpFv16dLBKnlU=', N'Aluno', N'UX Designer migrando para programação.', N'#c2410c', '2024-03-05'),
+  (4, N'Julia Martins', N'julia@nexora.com', N'PBKDF2-SHA256$100000$KZBKwEP/oy8k6Ij0AIxS9A==$pyplI7ltzJxJdhcwkuyIqNNULvgpVLlN3+7HJhe6MPo=', N'Aluno', N'Analista de dados em transição de carreira.', N'#15803d', '2024-03-18'),
+  (5, N'Thiago Rocha', N'thiago@nexora.com', N'PBKDF2-SHA256$100000$MA1JbNmODHKdvjuEhI09kA==$o0DdLc1qpdRaR2txNaScxa8M26inb+yY0pCWV202O28=', N'Aluno', N'Bacharel em Sistemas de Informação.', N'#7e22ce', '2024-04-02'),
+  (6, N'Prof. Roberto Lima', N'teacher@nexora.com', N'PBKDF2-SHA256$100000$4wY59dKq1xw2W1vHLyahHw==$sD/yVPjwOsf3ab7tLFz9arokfAaZMwdaP7z116kPZBY=', N'Professor', N'15 anos de experiência em desenvolvimento web.', N'#0369a1', '2023-06-10'),
+  (7, N'Prof. Mariana Costa', N'mariana@nexora.com', N'PBKDF2-SHA256$100000$bHf1qvGvPBTvnoGyDYihJA==$cLvw+rODuCY7s+Sh/OOa+PaqI3hUID5ECCGBlrywuTs=', N'Professor', N'Especialista em Data Science e Machine Learning.', N'#a21caf', '2023-08-05'),
   (8, N'Administrador Nexora', N'admin@nexora.com', N'PBKDF2-SHA256$100000$0jadEC7EmQ1g6uAYlTX0Gw==$JfH3YoqyjAoGLP0GWWNqhSPOBnw4x2hWxWndMrYFUMs=', N'Administrador', N'Conta de administração da plataforma.', N'#6d28d9', '2024-01-01');
 SET IDENTITY_INSERT dbo.Usuarios OFF;
 GO

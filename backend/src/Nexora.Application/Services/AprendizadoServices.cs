@@ -103,12 +103,38 @@ public class DashboardService
 public class UsuarioService
 {
     private readonly IUsuarioRepository _usuarios;
+    private readonly IMatriculaRepository _matriculas;
+    private readonly ISenhaHasher _hasher;
     private readonly IUnitOfWork _uow;
 
-    public UsuarioService(IUsuarioRepository usuarios, IUnitOfWork uow)
+    public UsuarioService(IUsuarioRepository usuarios, IMatriculaRepository matriculas, ISenhaHasher hasher, IUnitOfWork uow)
     {
         _usuarios = usuarios;
+        _matriculas = matriculas;
+        _hasher = hasher;
         _uow = uow;
+    }
+
+    /// <summary>Portabilidade e acesso (LGPD, art. 18, II e V): todos os dados do titular em JSON.</summary>
+    public async Task<DadosPessoaisDto> ExportarDadosAsync(int id, CancellationToken ct = default)
+    {
+        var usuario = await _usuarios.ObterPorIdAsync(id, ct) ?? throw new NaoEncontradoException("Usuário não encontrado.");
+        var matriculas = (await _matriculas.ListarDoAlunoAsync(id, null, ct)).Select(m => m.ParaDto()).ToList();
+        var pagamentos = (await _matriculas.ListarPagamentosAsync(id, ct))
+            .Select(p => new PagamentoDto(p.Id, p.CursoId, p.Valor, p.Metodo.ToString(), p.Status.ToString(), p.CriadoEm, p.AprovadoEm))
+            .ToList();
+        return new DadosPessoaisDto(usuario.ParaDto(), matriculas, pagamentos, DateTime.UtcNow);
+    }
+
+    /// <summary>
+    /// Eliminação (LGPD, art. 18, VI): anonimiza a conta. O token atual deixa de
+    /// valer na próxima requisição, porque a conta fica inativa.
+    /// </summary>
+    public async Task ExcluirContaAsync(int id, CancellationToken ct = default)
+    {
+        var usuario = await _usuarios.ObterPorIdAsync(id, ct) ?? throw new NaoEncontradoException("Usuário não encontrado.");
+        usuario.Anonimizar(_hasher.GerarHash(Guid.NewGuid().ToString("N")));
+        await _uow.SalvarAsync(id, ct);
     }
 
     public async Task<UsuarioDto> ObterAsync(int id, CancellationToken ct = default)

@@ -109,6 +109,8 @@ internal class CursoConfig : IEntityTypeConfiguration<Curso>
         b.Property(c => c.CargaHoraria).HasMaxLength(20);
         b.Property(c => c.Status).HasConversion<string>().HasMaxLength(20);
         b.Property(c => c.AvaliacaoMedia).HasPrecision(3, 2);
+        // Concorrência otimista: o UPDATE só vale se ninguém salvou o curso depois que ele foi lido.
+        b.Property(c => c.VersaoEdicao).IsConcurrencyToken();
         // Mantidos pelos triggers: o EF lê, mas nunca grava.
         foreach (var nome in new[] { nameof(Curso.TotalAulas), nameof(Curso.TotalAlunos) })
         {

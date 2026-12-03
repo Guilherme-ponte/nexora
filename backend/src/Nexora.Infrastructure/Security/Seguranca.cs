@@ -10,13 +10,15 @@ using Nexora.Domain.Entities;
 namespace Nexora.Infrastructure.Security;
 
 /// <summary>
-/// Hash de senha com PBKDF2-SHA256, 100 mil iterações e sal aleatório.
-/// Formato gravado: PBKDF2-SHA256$iteracoes$sal$hash (Base64).
+/// Hash de senha com PBKDF2-SHA256, 600 mil iterações (recomendação atual da
+/// OWASP) e sal aleatório. Formato gravado: PBKDF2-SHA256$iteracoes$sal$hash (Base64).
+/// Como o número de iterações fica gravado, hashes antigos (100 mil) continuam
+/// válidos e são refeitos no próximo login (PrecisaAtualizar).
 /// </summary>
 public class Pbkdf2SenhaHasher : ISenhaHasher
 {
     private const string Prefixo = "PBKDF2-SHA256";
-    private const int Iteracoes = 100_000;
+    public const int Iteracoes = 600_000;
     private const int TamanhoSal = 16;
     private const int TamanhoHash = 32;
 
@@ -25,6 +27,13 @@ public class Pbkdf2SenhaHasher : ISenhaHasher
         var sal = RandomNumberGenerator.GetBytes(TamanhoSal);
         var hash = Rfc2898DeriveBytes.Pbkdf2(senha, sal, Iteracoes, HashAlgorithmName.SHA256, TamanhoHash);
         return $"{Prefixo}${Iteracoes}${Convert.ToBase64String(sal)}${Convert.ToBase64String(hash)}";
+    }
+
+    public bool PrecisaAtualizar(string hashGravado)
+    {
+        var partes = hashGravado.Split('$');
+        return partes.Length != 4 || partes[0] != Prefixo
+               || !int.TryParse(partes[1], out var iteracoes) || iteracoes < Iteracoes;
     }
 
     public bool Verificar(string senha, string hashGravado)

@@ -49,6 +49,14 @@ public class Curso : EntidadeBase
     public DateTime CriadoEm { get; private set; }
     public DateTime AtualizadoEm { get; private set; }
 
+    /// <summary>
+    /// Contador de edições, usado como token de concorrência otimista: se duas
+    /// pessoas salvarem o mesmo curso ao mesmo tempo, a segunda recebe conflito
+    /// (HTTP 409) em vez de apagar a alteração da primeira. A coluna ROWVERSION
+    /// não serve para isso porque os triggers também alteram a linha.
+    /// </summary>
+    public int VersaoEdicao { get; private set; }
+
     public IReadOnlyCollection<Aula> Aulas => _aulas;
 
     public void AtualizarDados(int categoriaId, string titulo, string descricao,
@@ -68,7 +76,7 @@ public class Curso : EntidadeBase
         Preco = decimal.Round(preco, 2);
         Miniatura = string.IsNullOrWhiteSpace(miniatura) ? "default" : miniatura.Trim();
         CargaHoraria = cargaHoraria?.Trim();
-        AtualizadoEm = DateTime.UtcNow;
+        RegistrarEdicao();
     }
 
     /// <summary>
@@ -93,7 +101,7 @@ public class Curso : EntidadeBase
         }
 
         _aulas.RemoveAll(a => a.Ordem > lista.Count);
-        AtualizadoEm = DateTime.UtcNow;
+        RegistrarEdicao();
     }
 
     public void Publicar()
@@ -101,23 +109,29 @@ public class Curso : EntidadeBase
         if (_aulas.Count == 0)
             throw new DomainException("Adicione ao menos uma aula antes de publicar.");
         Status = StatusCurso.Publicado;
-        AtualizadoEm = DateTime.UtcNow;
+        RegistrarEdicao();
     }
 
     public void VoltarParaRascunho()
     {
         Status = StatusCurso.Rascunho;
-        AtualizadoEm = DateTime.UtcNow;
+        RegistrarEdicao();
     }
 
     /// <summary>Curso com alunos não é apagado: sai do catálogo, mas os alunos mantêm o acesso.</summary>
     public void Arquivar()
     {
         Status = StatusCurso.Arquivado;
-        AtualizadoEm = DateTime.UtcNow;
+        RegistrarEdicao();
     }
 
     public bool PertenceA(int usuarioId) => ProfessorId == usuarioId;
+
+    private void RegistrarEdicao()
+    {
+        VersaoEdicao++;
+        AtualizadoEm = DateTime.UtcNow;
+    }
 }
 
 public class Aula : EntidadeBase
