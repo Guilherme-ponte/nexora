@@ -1,6 +1,7 @@
 # Pipeline de integração e entrega contínuas (CI/CD) da Nexora.
 # A cada push ou pull request: compila e testa a API, valida o script
-# do banco num SQL Server de verdade, checa o site e compila o app Android.
+# do banco num SQL Server de verdade, roda os testes de integração (procedures,
+# triggers, permissões e API ligada ao banco), checa o site e compila o app Android.
 # No master: publica a imagem Docker da API e implanta no Azure.
 
 name: CI/CD
@@ -23,18 +24,19 @@ jobs:
     name: API (.NET) — build e testes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - run: dotnet restore backend/Nexora.sln
       - run: dotnet build backend/Nexora.sln -c Release --no-restore
-      - run: dotnet test backend/Nexora.sln -c Release --no-build --logger "trx;LogFileName=testes.trx"
-      - uses: actions/upload-artifact@v4
+      # Só os testes unitários; os de integração precisam do SQL Server (job "integracao").
+      - run: dotnet test backend/tests/Nexora.Tests/Nexora.Tests.csproj -c Release --no-build --logger "trx;LogFileName=testes.trx"
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: resultado-testes
-          path: backend/tests/**/TestResults/*.trx
+          path: backend/tests/Nexora.Tests/TestResults/*.trx
 
   banco:
     name: Banco de dados — executa o script no SQL Server
@@ -50,7 +52,7 @@ jobs:
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci!Nexora2026' -Q 'SELECT 1'"
           --health-interval 10s --health-timeout 5s --health-retries 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Executa database/nexora.sql
         run: |
           docker cp database/nexora.sql ${{ job.services.sqlserver.id }}:/tmp/nexora.sql
@@ -63,34 +65,73 @@ jobs:
             IF (SELECT TotalAlunos FROM dbo.Cursos WHERE Id = 1) <> (SELECT COUNT(*) FROM dbo.Matriculas WHERE CursoId = 1) THROW 59999, 'trigger TotalAlunos falhou', 1;
             IF NOT EXISTS (SELECT 1 FROM dbo.Certificados) THROW 59998, 'trigger de certificado falhou', 1;"
 
+  integracao:
+    name: Testes de integração — banco e API
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Ci!Nexora2026"
+        ports: [ "1433:1433" ]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci!Nexora2026' -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    env:
+      NEXORA_TESTE_CONEXAO_SA: "Server=localhost,1433;Database=Nexora;User Id=sa;Password=Ci!Nexora2026;TrustServerCertificate=True;Encrypt=True"
+      ConnectionStrings__Nexora: "Server=localhost,1433;Database=Nexora;User Id=nexora_api;Password=Troque-Esta-Senha-123!;TrustServerCertificate=True;Encrypt=True"
+      Jwt__Chave: "chave-de-teste-do-ci-nexora-com-mais-de-32-caracteres"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Cria o banco com database/nexora.sql
+        run: |
+          docker cp database/nexora.sql ${{ job.services.sqlserver.id }}:/tmp/nexora.sql
+          docker exec ${{ job.services.sqlserver.id }} /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P 'Ci!Nexora2026' -i /tmp/nexora.sql
+      - run: dotnet test backend/tests/Nexora.IntegrationTests/Nexora.IntegrationTests.csproj -c Release --logger "trx;LogFileName=integracao.trx"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: resultado-testes-integracao
+          path: backend/tests/Nexora.IntegrationTests/TestResults/*.trx
+
   site:
     name: Site — verificação de sintaxe
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
       - run: for f in js/*.js; do node --check "$f"; done
 
   mobile:
     name: App mobile (.NET MAUI) — build Android
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - run: dotnet workload install maui-android
-      - run: dotnet build mobile/Nexora.Mobile/Nexora.Mobile.csproj -f net10.0-android -c Release
+      # Gera um APK instalável (assinado com a chave de depuração) para testar no celular.
+      - run: dotnet build mobile/Nexora.Mobile/Nexora.Mobile.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: app-android
+          path: mobile/Nexora.Mobile/bin/Release/net10.0-android/*-Signed.apk
+          if-no-files-found: error
 
   imagem:
     name: Imagem Docker da API (publica no master)
-    needs: [ api, banco ]
+    needs: [ api, banco, integracao ]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Nome da imagem (o registro exige letras minúsculas)
         run: echo "IMAGEM=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nexora-api" >> "$GITHUB_ENV"
       - uses: docker/login-action@v3
