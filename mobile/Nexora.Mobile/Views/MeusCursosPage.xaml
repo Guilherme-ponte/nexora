@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Nexora.Mobile.ViewModels"
+             xmlns:m="clr-namespace:Nexora.Mobile.Models"
+             x:Class="Nexora.Mobile.Views.MeusCursosPage"
+             x:DataType="vm:MeusCursosViewModel"
+             x:Name="Pagina"
+             Title="Meus cursos">
+    <RefreshView IsRefreshing="{Binding Atualizando}" Command="{Binding CarregarCommand}" Padding="16,8,16,0">
+        <CollectionView ItemsSource="{Binding Matriculas}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Margin="0,60" Spacing="8" HorizontalOptions="Center">
+                    <Label Text="📚" FontSize="48" HorizontalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                    <Label Text="Você ainda não tem cursos." FontSize="16" HorizontalOptions="Center" TextColor="{StaticResource Texto}" />
+                    <Label Text="Explore o catálogo e comece hoje." HorizontalOptions="Center" TextColor="{StaticResource Texto2}" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:MatriculaLocal">
+                    <Border Style="{StaticResource Cartao}" Margin="0,0,0,12"
+                            SemanticProperties.Description="{Binding Curso}"
+                            SemanticProperties.Hint="Toque duas vezes para continuar o curso">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.AbrirCommand}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="56,*" ColumnSpacing="14">
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{Binding CorDaMiniatura}" HeightRequest="56">
+                                <Label Text="{Binding Emoji}" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="{Binding Curso}" FontAttributes="Bold" TextColor="{StaticResource Texto}" MaxLines="2" />
+                                <ProgressBar Progress="{Binding ProgressoFracao}" ProgressColor="{StaticResource Roxo}" />
+                                <Label Text="{Binding ProgressoTexto}" FontSize="13" TextColor="{StaticResource Texto2}" />
+                                <Label Text="{Binding CertificadoCodigo, StringFormat='🏆 Certificado {0}'}" FontSize="13"
+                                       TextColor="{StaticResource Roxo}" IsVisible="{Binding CertificadoCodigo, Converter={StaticResource TemTexto}}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

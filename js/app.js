@@ -83,6 +83,11 @@ function closeModal(cb) {
   if (cb) cb();
 }
 
+/* Primeiro nome, sem o título "Prof." (ex.: "Prof. Roberto Lima" -> "Roberto") */
+function firstName(name) {
+  return String(name || '').replace(/^Prof(a)?\.\s*/i, '').trim().split(' ')[0];
+}
+
 /* =============================================
    ROUTER
    ============================================= */
@@ -114,7 +119,7 @@ function getInitials(name) {
 }
 
 function avatarHtml(user, size = 36) {
-  const color = user.color || '#6366f1';
+  const color = user.color || '#4f46e5';
   return `<div class="sidebar-avatar" style="background:${color};color:#fff;width:${size}px;height:${size}px;font-size:${Math.round(size*0.38)}px">${getInitials(user.name)}</div>`;
 }
 
@@ -141,8 +146,9 @@ function thumbEmoji(thumb) {
 function render() {
   const app = document.getElementById('app');
   if (!currentUser) {
-    if (currentView === 'register') { app.innerHTML = renderRegister(); }
-    else { app.innerHTML = renderLogin(); }
+    // <main> marca a região principal para leitores de tela (Lighthouse: "main landmark").
+    const tela = currentView === 'register' ? renderRegister() : renderLogin();
+    app.innerHTML = `<main>${tela}</main>`;
     attachAuthEvents();
     return;
   }
@@ -207,6 +213,9 @@ function renderLogin() {
 
       <div class="auth-switch">
         Não tem conta? <a id="go-register">Cadastre-se grátis</a>
+      </div>
+      <div class="auth-switch">
+        <a href="privacidade.html">Política de privacidade</a>
       </div>
     </div>
   </div>`;
@@ -283,6 +292,9 @@ function renderRegister() {
       <div class="auth-switch">
         Já tem conta? <a id="go-login">Fazer login</a>
       </div>
+      <div class="auth-switch">
+        <a href="privacidade.html">Política de privacidade</a>
+      </div>
     </div>
   </div>`;
 }
@@ -300,7 +312,7 @@ function doLogin() {
   const user = findUser(email, password);
   if (!user) { showNotification('E-mail ou senha incorretos.', 'error'); return; }
   saveSession(user);
-  showNotification(`Bem-vindo(a), ${user.name.split(' ')[0]}!`, 'success');
+  showNotification(`Bem-vindo(a), ${firstName(user.name)}!`, 'success');
   navigate(user.role === 'teacher' ? 'teacher/dashboard' : 'student/dashboard');
 }
 
@@ -426,7 +438,7 @@ function renderStudentDashboard() {
     return `
     <div class="course-card" onclick="navigate('student/lesson', {courseId: ${course.id}, lessonId: 1})">
       <div class="course-thumb ${thumbClass(course.thumb)}">${thumbEmoji(course.thumb)}
-        <span class="course-level-badge">${course.progress}%</span>
+        <span class="course-level-badge">${e.progress}%</span>
       </div>
       <div class="course-body">
         <div class="course-category">${course.category}</div>
@@ -459,7 +471,7 @@ function renderStudentDashboard() {
   return `
   <div class="page-content fade-in">
     <div class="page-header">
-      <h1>${greeting}, ${currentUser.name.split(' ')[0]}! 👋</h1>
+      <h1>${greeting}, ${firstName(currentUser.name)}! 👋</h1>
       <p>Continue de onde parou e avance no seu aprendizado.</p>
     </div>
 
@@ -631,7 +643,7 @@ function renderStudentMyCourses() {
     return `
     <div class="course-card">
       <div class="course-thumb ${thumbClass(course.thumb)}">${thumbEmoji(course.thumb)}
-        ${e.progress === 100 ? '<span class="course-level-badge" style="background:#22c55e">✓ Completo</span>' : ''}
+        ${e.progress === 100 ? '<span class="course-level-badge" style="background:#15803d">✓ Completo</span>' : ''}
       </div>
       <div class="course-body">
         <div class="course-category">${course.category}</div>
@@ -832,7 +844,7 @@ function renderTeacherLayout(app) {
   <div class="app-layout fade-in">
     <div class="sidebar-backdrop" onclick="closeSidebar()"></div>
     <aside class="sidebar" id="sidebar" aria-label="Menu principal">
-      <div class="sidebar-logo">${logoSVG(32)}<span>Ne<span>x</span>ora</span><span style="font-size:10px;background:linear-gradient(135deg,#a855f7,#e879f9);color:#fff;padding:2px 8px;border-radius:99px;font-weight:700;margin-left:2px">PRO</span></div>
+      <div class="sidebar-logo">${logoSVG(32)}<span>Ne<span>x</span>ora</span><span style="font-size:10px;background:linear-gradient(135deg,#7e22ce,#e879f9);color:#fff;padding:2px 8px;border-radius:99px;font-weight:700;margin-left:2px">PRO</span></div>
       <div class="sidebar-section">
         <div class="sidebar-section-label">Painel do Professor</div>
         <nav class="sidebar-nav">
@@ -908,7 +920,7 @@ function renderTeacherDashboard() {
   return `
   <div class="page-content fade-in">
     <div class="page-header">
-      <h1>Bem-vindo(a), ${currentUser.name.split(' ').slice(-1)[0]}! 👋</h1>
+      <h1>Bem-vindo(a), ${firstName(currentUser.name)}! 👋</h1>
       <p>Resumo da sua atividade como professor na plataforma.</p>
     </div>
 
@@ -973,7 +985,7 @@ function renderTeacherDashboard() {
                 <tr>
                   <td>
                     <div class="td-user">
-                      <div class="td-avatar" style="background:${s.userColor||'#6366f1'};color:#fff">${getInitials(s.userName||'?')}</div>
+                      <div class="td-avatar" style="background:${s.userColor||'#4f46e5'};color:#fff">${getInitials(s.userName||'?')}</div>
                       <div class="td-user-info"><div class="name">${s.userName}</div><div class="email">${s.userEmail}</div></div>
                     </div>
                   </td>
@@ -1072,7 +1084,7 @@ function renderTeacherStudents() {
             <tr>
               <td>
                 <div class="td-user">
-                  <div class="td-avatar" style="background:${s.userColor||'#6366f1'};color:#fff">${getInitials(s.userName||'?')}</div>
+                  <div class="td-avatar" style="background:${s.userColor||'#4f46e5'};color:#fff">${getInitials(s.userName||'?')}</div>
                   <div class="td-user-info">
                     <div class="name">${s.userName}</div>
                     <div class="email">${s.userEmail}</div>
@@ -1441,7 +1453,7 @@ function viewCourseStudents(courseId) {
     return user ? `
       <tr>
         <td><div class="td-user">
-          <div class="td-avatar" style="background:${user.color||'#6366f1'};color:#fff">${getInitials(user.name)}</div>
+          <div class="td-avatar" style="background:${user.color||'#4f46e5'};color:#fff">${getInitials(user.name)}</div>
           <div class="td-user-info"><div class="name">${user.name}</div><div class="email">${user.email}</div></div>
         </div></td>
         <td style="font-size:13px">${formatDate(e.enrolledAt)}</td>

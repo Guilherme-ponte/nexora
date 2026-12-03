@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Nexora.Mobile.ViewModels"
+             xmlns:m="clr-namespace:Nexora.Mobile.Models"
+             x:Class="Nexora.Mobile.Views.CursoPage"
+             x:DataType="vm:CursoViewModel"
+             Title="Curso">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Spacing="0">
+                <Grid HeightRequest="160" BackgroundColor="{Binding Curso.CorDaMiniatura}">
+                    <Label Text="{Binding Curso.Emoji}" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+                <VerticalStackLayout Padding="16" Spacing="8">
+                    <Label Text="{Binding Curso.Categoria}" Style="{StaticResource Categoria}" />
+                    <Label Text="{Binding Curso.Titulo}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+                    <Label Text="{Binding Curso.ProfessorNome, StringFormat='com {0}'}" TextColor="{StaticResource Texto2}" />
+                    <Label Text="{Binding Curso.Descricao}" FontSize="15" TextColor="{StaticResource Texto}" LineHeight="1.3" Margin="0,6,0,0" />
+                    <Label Text="{Binding Curso.Nivel, StringFormat='Nível: {0}'}" FontSize="14" TextColor="{StaticResource Texto2}" />
+                    <Label Text="Conteúdo do curso" FontSize="17" FontAttributes="Bold" Margin="0,12,0,4" TextColor="{StaticResource Texto}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Aulas}" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="m:AulaDto">
+                                <Grid ColumnDefinitions="32,*,Auto" Padding="0,10">
+                                    <Label Text="{Binding Ordem}" TextColor="{StaticResource Roxo}" FontAttributes="Bold" />
+                                    <Label Grid.Column="1" Text="{Binding Titulo}" TextColor="{StaticResource Texto}" />
+                                    <Label Grid.Column="2" Text="{Binding DuracaoMin, StringFormat='{0} min'}" TextColor="{StaticResource Texto2}" FontSize="13" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Border Grid.Row="1" StrokeThickness="0" Padding="16,12" BackgroundColor="{StaticResource Superficie}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" Color="{StaticResource Roxo}" HorizontalOptions="Start" />
+                <Button Grid.ColumnSpan="2" Text="{Binding TextoBotao}" Command="{Binding AcaoPrincipalCommand}" Style="{StaticResource BotaoPrincipal}" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>
