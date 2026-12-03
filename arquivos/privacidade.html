@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de privacidade — Nexora Learning</title>
+    <style>
+        body { font-family: Inter, Arial, sans-serif; margin: 0; background: #f8f7fc; color: #1f1b2e; line-height: 1.6; }
+        header { background: #13002b; color: #fff; padding: 24px 20px; }
+        header a { color: #e9d5ff; }
+        main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
+        h1 { font-size: 1.8rem; margin: 0 0 4px; }
+        h2 { font-size: 1.2rem; margin-top: 28px; color: #4c1d95; }
+        a { color: #5b21b6; }
+        table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+        th, td { border: 1px solid #d4d0e2; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #ede9fe; }
+        code { background: #ede9fe; padding: 1px 4px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Política de privacidade</h1>
+    <p>Nexora Learning · versão de 2 de dezembro de 2026 · <a href="./">voltar à plataforma</a></p>
+</header>
+<main>
+    <p>
+        A Nexora Learning é um projeto acadêmico (PIM IV do curso de Análise e Desenvolvimento de
+        Sistemas da UNIP). Esta política explica quais dados pessoais a plataforma trata, por quê e
+        como você exerce os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+    </p>
+
+    <h2>1. Dados que tratamos</h2>
+    <table>
+        <thead><tr><th>Dado</th><th>Para quê</th><th>Base legal (LGPD, art. 7º)</th></tr></thead>
+        <tbody>
+            <tr><td>Nome, e-mail e senha (gravada só como hash PBKDF2, nunca em texto)</td><td>Criar a conta e permitir o login</td><td>Execução de contrato (inciso V)</td></tr>
+            <tr><td>Bio e cor do avatar (opcionais)</td><td>Exibir o perfil</td><td>Execução de contrato (inciso V)</td></tr>
+            <tr><td>Matrículas, aulas concluídas, progresso e certificados</td><td>Liberar os cursos e emitir certificados</td><td>Execução de contrato (inciso V)</td></tr>
+            <tr><td>Pagamentos (valor, forma e data)</td><td>Comprovar a compra e cumprir obrigações fiscais</td><td>Obrigação legal (inciso II)</td></tr>
+            <tr><td>Registro de alterações sensíveis (bloqueio de conta, mudança de preço)</td><td>Segurança e auditoria</td><td>Legítimo interesse (inciso IX)</td></tr>
+        </tbody>
+    </table>
+    <p>
+        Não armazenamos número de cartão: no protótipo o pagamento é simulado, e na versão com o
+        gateway de pagamento esses dados ficam somente com o gateway.
+    </p>
+
+    <h2>2. Onde os dados ficam</h2>
+    <p>
+        Na versão com servidor, os dados ficam no banco SQL Server da plataforma, acessado apenas pela
+        API com um usuário de privilégio mínimo. No navegador, a sessão fica no
+        <code>sessionStorage</code> e é apagada ao fechar a aba. No modo de demonstração publicado no
+        GitHub Pages, os dados de teste ficam no navegador e podem ser gravados no Firebase (Google).
+        O tradutor de LIBRAS é o VLibras, serviço do governo federal carregado de
+        <code>vlibras.gov.br</code>.
+    </p>
+
+    <h2>3. Por quanto tempo</h2>
+    <p>
+        Os dados da conta ficam enquanto ela existir. Ao excluir a conta, nome, e-mail, bio e senha são
+        apagados (anonimizados) e o acesso é bloqueado; matrículas e pagamentos permanecem sem
+        identificação, pelo prazo exigido pela legislação fiscal (LGPD, art. 16, inciso I).
+    </p>
+
+    <h2>4. Seus direitos (LGPD, art. 18)</h2>
+    <ul>
+        <li><strong>Acesso e portabilidade:</strong> baixe todos os seus dados em JSON pela rota <code>GET /api/usuarios/me/dados</code>.</li>
+        <li><strong>Correção:</strong> altere nome e bio no perfil (<code>PUT /api/usuarios/me</code>).</li>
+        <li><strong>Eliminação:</strong> exclua a conta pela rota <code>DELETE /api/usuarios/me</code>.</li>
+        <li><strong>Informação e revogação:</strong> esta página descreve o tratamento; você pode deixar de usar a plataforma e excluir a conta a qualquer momento.</li>
+    </ul>
+    <p>
+        Os botões para baixar os dados e excluir a conta nas telas do site e do aplicativo ainda estão em
+        desenvolvimento; até lá, as rotas acima podem ser usadas pela documentação da API (Swagger).
+    </p>
+
+    <h2>5. Segurança</h2>
+    <p>
+        Senhas com hash PBKDF2-SHA256 de 600 mil iterações; token de acesso com validade de 8 horas,
+        revogado quando a conta é bloqueada ou excluída; HTTPS em produção; limite de tentativas de
+        login; e trilha de auditoria que a própria API não consegue alterar nem apagar.
+    </p>
+
+    <h2>6. Encarregado e contato</h2>
+    <p>
+        Por ser um projeto acadêmico, ainda não há encarregado de dados (DPO) nomeado; ele será
+        indicado antes da operação com alunos reais.
+    </p>
+</main>
+</body>
+</html>
